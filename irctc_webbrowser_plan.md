@@ -22,10 +22,53 @@ Indian Railways wastes seat capacity due to partial bookings. Seat B1-22 might b
 ### Where Seat-Level Data IS Available
 - **IRCTC Charts/Vacancy page** (`irctc.co.in/online-charts/`) — after chart preparation
 - Shows coach layout with color-coded seats (red=booked, green=vacant, yellow=partial)
-- Segment-wise data format: `MMCT-DRD-Occupied`, `DRD-VAPI-Free`, etc.
 - Accessible by train number + date (no PNR required)
 - Chart prepared ~10 hours before departure (first chart), ~30 min before departure (final chart)
 - TrainChart.in already parses this same data to show "hidden vacancies" — proving the concept works
+
+### CONFIRMED: IRCTC Internal API Response Format (Verified from Live Data)
+
+The IRCTC Charts/Vacancy page fetches berth-level data via internal API. Clicking "Berth Details" triggers an XHR request that returns JSON in this exact format:
+
+```json
+{
+  "bdd": [
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "1",
+      "berthCode": "M",
+      "berthNo": 2,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {"splitNo": 1, "from": "NGP", "to": "ANG", "quota": "HP", "occupancy": true},
+        {"splitNo": 2, "from": "ANG", "to": "PUNE", "quota": "GN", "occupancy": false}
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    }
+  ],
+  "coachName": "G1",
+  "error": null
+}
+```
+
+**Field Definitions**:
+| Field | Description |
+|---|---|
+| `bdd` | Berth Detail Data — array of all berths in one coach |
+| `bdd[].berthNo` | Berth number (1-80 typically) |
+| `bdd[].berthCode` | `L`=Lower, `M`=Middle, `U`=Upper, `R`=Side Lower, `P`=Side Upper |
+| `bdd[].cabinCoupeNameNo` | Cabin/coupe group number |
+| `bdd[].from` / `bdd[].to` | Full route extent for this berth |
+| `bdd[].bsd` | **Berth Split Data — THE KEY DATA: segment-wise occupancy** |
+| `bsd[].splitNo` | Segment order (1, 2, 3...) |
+| `bsd[].from` / `bsd[].to` | Station codes for this segment |
+| `bsd[].occupancy` | `true` = occupied, `false` = **FREE** |
+| `bsd[].quota` | Booking quota (GN=General, HP=Handicapped, SS=Special, TTE, LD, SFW) |
+| `coachName` | Coach identifier (e.g., "G1", "B1", "S4") |
+
+**This is perfect data for our algorithm.** Each berth's `bsd` array gives us exact segment-wise occupancy, which is exactly what we need to compute multi-seat travel paths.
 
 ### Legal Safety of Chrome Extension Approach
 - **User is already logged in** and viewing the chart themselves
@@ -120,56 +163,75 @@ No data leaves the user's browser.
 **File**: `src/algorithm/types.ts`
 
 ```typescript
-// Represents a station on the train's route
-interface Station {
-  code: string;        // e.g., "NDLS", "MMCT", "BPL"
-  name: string;        // e.g., "New Delhi", "Mumbai Central"
-  index: number;       // position in the route (0-based)
+// ===== RAW IRCTC API TYPES (matches actual API response) =====
+
+// One segment's occupancy within a berth
+interface BerthSplitData {
+  splitNo: number;       // segment order (1, 2, 3...)
+  from: string;          // station code, e.g., "NGP"
+  to: string;            // station code, e.g., "ANG"
+  quota: string;         // "GN" | "HP" | "SS" | "TTE" | "LD" | "SFW" etc.
+  occupancy: boolean;    // true = occupied, false = FREE
 }
 
-// The train's full route
-interface TrainRoute {
-  trainNumber: string;
-  trainName: string;
-  stations: Station[];  // ordered list
+// One berth's complete data from the API
+interface BerthDetailData {
+  cabinCoupe: string | null;
+  cabinCoupeNameNo: string;
+  berthCode: string;     // "L" | "M" | "U" | "R" | "P"
+  berthNo: number;       // berth number (1-80)
+  from: string;          // route start station
+  to: string;            // route end station
+  bsd: BerthSplitData[]; // segment-wise occupancy
+  quotaCntStn: string | null;
+  enable: boolean;
 }
 
-// One seat's occupancy information
-interface SeatOccupancy {
-  coach: string;          // e.g., "B1", "S4"
-  seatNumber: number;     // e.g., 22
-  berthType: "LB" | "MB" | "UB" | "SL" | "SU";
-  // Which segments this seat is OCCUPIED for
-  // Each pair is [fromStationIndex, toStationIndex]
-  occupiedSegments: [number, number][];
+// API response for one coach
+interface CoachChartResponse {
+  bdd: BerthDetailData[];
+  coachName: string;     // e.g., "G1", "B1"
+  error: string | null;
+}
+
+// ===== ALGORITHM TYPES =====
+
+// A free segment on a specific berth
+interface FreeSegment {
+  coach: string;
+  berthNo: number;
+  berthCode: string;     // "L" | "M" | "U" | "R" | "P"
+  fromStation: string;   // station code
+  toStation: string;     // station code
+  fromIndex: number;     // position in route order
+  toIndex: number;       // position in route order
 }
 
 // One leg of a recommended travel path
 interface TravelLeg {
   coach: string;
-  seatNumber: number;
-  berthType: string;
-  fromStation: Station;
-  toStation: Station;
+  berthNo: number;
+  berthCode: string;
+  fromStation: string;
+  toStation: string;
 }
 
 // A complete travel recommendation
 interface TravelPath {
   legs: TravelLeg[];
   seatChanges: number;       // legs.length - 1
-  coachChanges: number;      // number of times coach changes
-  hasLowerBerth: boolean;    // preference indicator
+  coachChanges: number;      // times the coach changes between legs
 }
 
 // Algorithm input
 interface FindPathInput {
-  route: TrainRoute;
-  seats: SeatOccupancy[];
-  fromStationIndex: number;
-  toStationIndex: number;
+  stationOrder: string[];        // ordered station codes on this train's route
+  coachData: CoachChartResponse[]; // data from all coaches
+  fromStation: string;           // user's origin station code
+  toStation: string;             // user's destination station code
   preferences?: {
     maxSeatChanges?: number;
-    preferredBerthTypes?: string[];
+    preferredBerthCodes?: string[];  // e.g., ["L", "R"] for lower berths
     preferSameCoach?: boolean;
   };
 }
@@ -177,7 +239,7 @@ interface FindPathInput {
 // Algorithm output
 interface FindPathOutput {
   paths: TravelPath[];       // sorted best-first
-  totalSeatsAnalyzed: number;
+  totalBerthsAnalyzed: number;
   totalFreeSegmentsFound: number;
 }
 ```
@@ -231,30 +293,32 @@ Test scenarios:
 
 ---
 
-### Phase 2: Chrome Extension — DOM Parser
+### Phase 2: Chrome Extension — Data Interceptor
 
-#### Step 2.1: Reverse-Engineer IRCTC Chart Page Structure
-**File**: `src/extension/parser.ts`
+#### Step 2.1: Intercept IRCTC's Internal API Responses
+**File**: `src/extension/interceptor.ts`
 
-The IRCTC Charts/Vacancy page is a JavaScript SPA. After the user loads a chart:
-- Coach list appears as clickable tabs/buttons
-- Each coach shows a visual seat layout
-- Each seat is a DOM element with:
-  - Coach number
-  - Seat/berth number
-  - Berth type (LB/MB/UB/SL/SU)
-  - Color coding (booked/vacant/partial)
-  - On click/hover: shows passenger's from→to stations
+**Key Discovery**: The IRCTC Charts/Vacancy page is a React SPA that fetches berth data via XHR/Fetch calls when the user clicks "Berth Details" for each coach. The response is clean JSON (`CoachChartResponse`) — no DOM parsing needed!
 
-**Parser strategy**:
-1. Wait for chart to fully render (MutationObserver or polling)
-2. Find all coach elements
-3. For each coach, find all seat elements
-4. For each seat, extract occupancy data
-5. Build the route's station list from the chart header
-6. Return structured `SeatOccupancy[]` data
+**Interceptor strategy** (two approaches):
 
-**Note**: The exact DOM selectors will need to be determined by inspecting the live IRCTC page. The parser should be designed to be easily updatable if IRCTC changes their page structure.
+**Approach A — XMLHttpRequest/Fetch Interception (Preferred)**:
+- Content script injects a small script that monkey-patches `XMLHttpRequest.prototype.send` and `window.fetch`
+- Intercepts responses matching the berth details API endpoint pattern
+- Parses the JSON response and stores `CoachChartResponse` objects
+- No additional network requests — just reads what the page already fetches
+
+**Approach B — DOM Observation (Fallback)**:
+- Use MutationObserver to detect when berth details are rendered in the DOM
+- Extract data from rendered elements
+- Less reliable than API interception but works if IRCTC changes their API format
+
+**Data collection flow**:
+1. User opens Charts/Vacancy and enters train + date
+2. Extension activates and starts intercepting XHR responses
+3. User clicks through coaches and "Berth Details" (or extension auto-triggers these clicks)
+4. Extension collects `CoachChartResponse` for each coach
+5. Once all coaches are collected, the algorithm can run
 
 #### Step 2.2: Extension Manifest
 **File**: `extension/manifest.json`
@@ -353,8 +417,8 @@ Railway/
 │   │   ├── solver.test.ts    # Comprehensive tests
 │   │   └── utils.ts          # Helper functions
 │   ├── extension/
-│   │   ├── parser.ts         # IRCTC DOM parser
-│   │   ├── parser.test.ts    # Parser tests with mock HTML
+│   │   ├── interceptor.ts    # IRCTC XHR/Fetch response interceptor
+│   │   ├── interceptor.test.ts # Interceptor tests with mock API data
 │   │   ├── panel.tsx         # Injected UI panel
 │   │   └── content.ts        # Content script entry point
 │   └── components/
@@ -382,7 +446,7 @@ Railway/
 | 2 | `types.ts` — Data model | Everything depends on this |
 | 3 | `solver.ts` — Core algorithm | The heart of the tool |
 | 4 | `solver.test.ts` — Tests | Verify algorithm correctness |
-| 5 | `parser.ts` — DOM parser skeleton | With mock HTML tests |
+| 5 | `interceptor.ts` — XHR/Fetch response interceptor | With mock API response tests |
 | 6 | `manifest.json` + `content.ts` — Extension shell | Can test on IRCTC page |
 | 7 | `panel.tsx` — Injected UI | User-facing functionality |
 | 8 | `SeatTimeline.tsx` — Visualization | Polish |
@@ -403,6 +467,28 @@ Railway/
 
 ---
 
+## Testing Strategy (Solving the "No Live Data During Development" Problem)
+
+Since chart data is only available ~10 hours before train departure, we can't rely on live data during development. Solution:
+
+1. **Save real API responses as test fixtures**: The JSON response you captured is our first fixture. Save responses from different trains/coaches to build a test corpus.
+
+2. **Mock data generator**: Build a function that generates realistic `CoachChartResponse` objects with configurable parameters:
+   - Number of berths per coach (typically 64-80)
+   - Number of segments (based on train route length)
+   - Occupancy percentage (e.g., 85% occupied)
+   - Station codes from real routes
+
+3. **Stress testing**: Generate 15+ coaches × 72 berths × 5 segments = 5,400+ berth-segment combinations to verify algorithm performance.
+
+4. **Real fixture from the verified capture** (NGP→PUNE train, coach G1):
+   - 80 berths, multiple segments per berth
+   - Free segments found: berths #2, #4, #21, #23, #26, #27, #31-38, #71, #74, #75, #77
+   - Station codes: NGP, AJNI, WR, ANG, BD, AK, SEG, DDCC, PUNE
+   - Mix of quotas: GN, HP, SS, TTE, LD, SFW
+
+---
+
 ## Key Technical Decisions
 
 1. **Why Vite over Webpack?** Faster builds, better TypeScript support, simpler config for Chrome extensions
@@ -417,8 +503,8 @@ Railway/
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| IRCTC changes DOM structure | Parser breaks | Modular parser with version detection; easy to update selectors |
-| Chart doesn't show segment data on initial load | Missing data | MutationObserver to wait for full render; fallback to manual input |
+| IRCTC changes API response format | Interceptor breaks | Version detection on response shape; easy to update parser |
+| User must click "Berth Details" per coach | Manual effort | Auto-trigger clicks via content script, or batch-collect as user browses |
 | Chrome Web Store rejects extension | Can't distribute | Distribute as unpacked extension + GitHub; clear description avoids ToS issues |
 | Users confused by multi-ticket booking | Bad UX | Clear instructions in results: "Book these as separate tickets" with links |
 | Very long routes (50+ stations) | Slow algorithm | Already O(S×N) which is fast; add progress indicator if needed |

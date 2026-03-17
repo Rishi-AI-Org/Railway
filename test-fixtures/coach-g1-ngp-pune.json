@@ -1,0 +1,363 @@
+{
+  "bdd": [
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "1",
+      "berthCode": "L",
+      "berthNo": 1,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {
+          "splitNo": 1,
+          "from": "NGP",
+          "to": "ANG",
+          "quota": "HP",
+          "occupancy": true
+        },
+        {
+          "splitNo": 2,
+          "from": "ANG",
+          "to": "PUNE",
+          "quota": "GN",
+          "occupancy": true
+        }
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    },
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "1",
+      "berthCode": "M",
+      "berthNo": 2,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {
+          "splitNo": 1,
+          "from": "NGP",
+          "to": "ANG",
+          "quota": "HP",
+          "occupancy": true
+        },
+        {
+          "splitNo": 2,
+          "from": "ANG",
+          "to": "PUNE",
+          "quota": "GN",
+          "occupancy": false
+        }
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    },
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "1",
+      "berthCode": "U",
+      "berthNo": 3,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {
+          "splitNo": 1,
+          "from": "WR",
+          "to": "PUNE",
+          "quota": "GN",
+          "occupancy": true
+        }
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    },
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "1",
+      "berthCode": "L",
+      "berthNo": 4,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {
+          "splitNo": 1,
+          "from": "NGP",
+          "to": "BD",
+          "quota": "GN",
+          "occupancy": false
+        },
+        {
+          "splitNo": 2,
+          "from": "BD",
+          "to": "PUNE",
+          "quota": "HP",
+          "occupancy": true
+        }
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    },
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "1",
+      "berthCode": "M",
+      "berthNo": 5,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {
+          "splitNo": 1,
+          "from": "NGP",
+          "to": "PUNE",
+          "quota": "GN",
+          "occupancy": true
+        }
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    },
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "1",
+      "berthCode": "U",
+      "berthNo": 6,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {
+          "splitNo": 1,
+          "from": "WR",
+          "to": "PUNE",
+          "quota": "GN",
+          "occupancy": true
+        }
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    },
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "3",
+      "berthCode": "M",
+      "berthNo": 21,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {
+          "splitNo": 1,
+          "from": "NGP",
+          "to": "AK",
+          "quota": "GN",
+          "occupancy": true
+        },
+        {
+          "splitNo": 2,
+          "from": "AK",
+          "to": "SEG",
+          "quota": "GN",
+          "occupancy": false
+        },
+        {
+          "splitNo": 3,
+          "from": "SEG",
+          "to": "PUNE",
+          "quota": "GN",
+          "occupancy": true
+        }
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    },
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "3",
+      "berthCode": "R",
+      "berthNo": 23,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {
+          "splitNo": 1,
+          "from": "NGP",
+          "to": "AK",
+          "quota": "GN",
+          "occupancy": true
+        },
+        {
+          "splitNo": 2,
+          "from": "AK",
+          "to": "SEG",
+          "quota": "GN",
+          "occupancy": false
+        },
+        {
+          "splitNo": 3,
+          "from": "SEG",
+          "to": "PUNE",
+          "quota": "GN",
+          "occupancy": true
+        }
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    },
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "4",
+      "berthCode": "R",
+      "berthNo": 31,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {
+          "splitNo": 1,
+          "from": "NGP",
+          "to": "SEG",
+          "quota": "GN",
+          "occupancy": false
+        },
+        {
+          "splitNo": 2,
+          "from": "SEG",
+          "to": "PUNE",
+          "quota": "GN",
+          "occupancy": true
+        }
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    },
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "4",
+      "berthCode": "P",
+      "berthNo": 32,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {
+          "splitNo": 1,
+          "from": "NGP",
+          "to": "SEG",
+          "quota": "GN",
+          "occupancy": false
+        },
+        {
+          "splitNo": 2,
+          "from": "SEG",
+          "to": "PUNE",
+          "quota": "GN",
+          "occupancy": true
+        }
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    },
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "9",
+      "berthCode": "R",
+      "berthNo": 71,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {
+          "splitNo": 1,
+          "from": "NGP",
+          "to": "BD",
+          "quota": "GN",
+          "occupancy": false
+        },
+        {
+          "splitNo": 2,
+          "from": "BD",
+          "to": "PUNE",
+          "quota": "GN",
+          "occupancy": true
+        }
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    },
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "10",
+      "berthCode": "M",
+      "berthNo": 74,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {
+          "splitNo": 1,
+          "from": "WR",
+          "to": "DDCC",
+          "quota": "GN",
+          "occupancy": true
+        },
+        {
+          "splitNo": 2,
+          "from": "DDCC",
+          "to": "PUNE",
+          "quota": "GN",
+          "occupancy": false
+        }
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    },
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "10",
+      "berthCode": "U",
+      "berthNo": 75,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {
+          "splitNo": 1,
+          "from": "WR",
+          "to": "DDCC",
+          "quota": "GN",
+          "occupancy": true
+        },
+        {
+          "splitNo": 2,
+          "from": "DDCC",
+          "to": "PUNE",
+          "quota": "GN",
+          "occupancy": false
+        }
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    },
+    {
+      "cabinCoupe": null,
+      "cabinCoupeNameNo": "10",
+      "berthCode": "M",
+      "berthNo": 77,
+      "from": "NGP",
+      "to": "PUNE",
+      "bsd": [
+        {
+          "splitNo": 1,
+          "from": "WR",
+          "to": "DDCC",
+          "quota": "GN",
+          "occupancy": true
+        },
+        {
+          "splitNo": 2,
+          "from": "DDCC",
+          "to": "PUNE",
+          "quota": "GN",
+          "occupancy": false
+        }
+      ],
+      "quotaCntStn": null,
+      "enable": true
+    }
+  ],
+  "coachName": "G1",
+  "error": null
+}
